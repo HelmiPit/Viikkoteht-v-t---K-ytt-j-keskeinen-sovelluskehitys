@@ -12,7 +12,12 @@ const hostname = '127.0.0.1';
 const app = express();
 const port = 3000;
 
-app.use(helmet());
+// CSP pois päältä, jotta apidoc-dokumentaation sisäiset skriptit toimivat selaimessa
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+  }),
+);
 
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -24,7 +29,12 @@ const generalLimiter = rateLimit({
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
-  message: {error: {message: 'Too many login attempts, please try again later.', status: 429}},
+  message: {
+    error: {
+      message: 'Too many login attempts, please try again later.',
+      status: 429,
+    },
+  },
 });
 
 app.use(generalLimiter);
@@ -45,6 +55,9 @@ app.use(
 );
 
 app.use('/', express.static('public'));
+
+// Tarjoillaan generoitu API-dokumentaatio osoitteessa /docs
+app.use('/docs', express.static('docs'));
 
 app.get('/api', (req, res) => {
   res.render('index', {

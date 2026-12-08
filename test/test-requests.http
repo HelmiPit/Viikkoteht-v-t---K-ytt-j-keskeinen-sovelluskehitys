@@ -213,3 +213,6 @@ content-type: application/json
 ### Get user info
 GET {{apiUrl}}/auth/me
 Authorization: Bearer {{login.response.body.token}}
+
+### Get API documentation
+GET http://localhost:3000/docs/

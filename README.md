@@ -1,87 +1,39 @@
-# Tehtävä 5B - Security
+# Tehtävä 6 - API Documentation
 
-Tämän sovelluksen tarkoitus on toimia medianjakopalvelun palvelimena. Tässä osiossa sovellukseen on lisätty salasanojen turvallinen hajautus (`bcryptjs`) sekä Express-web-sovelluksen yleisiä tietoturvaparannuksia.
+Tämän sovelluksen tarkoitus on toimia medianjakopalvelun palvelimena. Tässä tehtävässä api-rajapinnalle on luotu automaattisesti generoitu dokumentaatio ja se voidaan tarjoilla suoraan Express-sovelluksesta.
 
 ## Mitkä osiot sait tehtyä
 
-Sain tehtyä osiot 1-3.
-
-## Toteutetut tietoturvaparannukset
-
-1. Salasanojen hajautus (`bcryptjs`):
-2. HTTP-tietoturvaotsakkeet (`helmet`):
-3. Pyyntömäärien rajoittaminen (`express-rate-limit`):
-4. Syötteiden validointi ja sanitointi (`express-validator`):
-5. SQL-injektion korjaaminen (`media-model.js`):
-6. Tiedostolatausten suodatus, payload-rajoitukset ja CORS (`upload.js` & `index.js`):
-7. Keskitetty virheenkäsittely (`error-handlers.js`):
+Sain tehtyä kaikki osiot 1–2.
 
 ## Mahdolliset ongelmat
 
-Olemassa olevilla testikäyttäjillä kirjautuminen ei enää onnistunut suoraan `bcrypt.compare`-muutoksen jälkeen, koska tietokannassa aiemmin olleet testisalasanat oli tallennettu selkokielisinä. Ongelma ratkesi rekisteröimällä uudet testikäyttäjät päivitetyn `POST /api/users` -reitin kautta.
+Edellisessä tehtävässä lisätty helmet()-middleware esti 'Content-Security-Policy' apidoc-dokumentaation sisäisten skriptien suorituksen selaimessa. Ongelma ratkesi määrittämällä 'helmet({ contentSecurityPolicy: false })' src/index.js tiedostossa.
+
+---
 
 ## Kuvakaappaukset sovelluksen toiminnasta
 
-## User registration & password hashing
+### 1. Dokumentaation generointi
 
-### 1. Register new user (password hashed with bcrypt)
+![Generate apidoc](screenshots/apidoc-generate.png)
 
-HTTP request:
+### 2. API-dokumentaatio selaimessa
 
-![Register new user](screenshots/register-user1.png)
+Yleisnäkymä:
 
-Response:
+![API docs overview](screenshots/apidoc-browser-overview.png)
 
-![Register new user](screenshots/register-user2.png)
+Yksittäisen reitin tiedot ja esimerkkivastaus:
 
-Database (hashed password in `Users` table):
+![API docs endpoint](screenshots/apidoc-browser-endpoint.png)
 
-![Database hashed password](screenshots/db-hashed-password.png)
-
----
-
-## Authentication routes
-
-### 2. Post login (with hashed password)
+### 3. HTTP-pyyntö dokumentaatioreitille
 
 HTTP request:
 
-![Post login hashed](screenshots/login-hashed1.png)
+![GET docs request](screenshots/apidoc-http-request1.png)
 
 Response:
 
-![Post login hashed](screenshots/login-hashed2.png)
-
-### 3. Post login (wrong password - unauthorized)
-
-HTTP request:
-
-![Post login unauthorized](screenshots/login-unauthorized1.png)
-
-Response:
-
-![Post login unauthorized](screenshots/login-unauthorized2.png)
-
----
-
-## Security enhancements (Validation & Rate limiting)
-
-### 4. Register user with invalid input (400 Bad Request)
-
-HTTP request:
-
-![Validation error](screenshots/validation-error1.png)
-
-Response:
-
-![Validation error](screenshots/validation-error2.png)
-
-### 5. Rate limiting on login route (429 Too Many Requests)
-
-HTTP request:
-
-![Rate limit](screenshots/rate-limit1.png)
-
-Response:
-
-![Rate limit](screenshots/rate-limit2.png)
+![GET docs response](screenshots/apidoc-http-request2.png)

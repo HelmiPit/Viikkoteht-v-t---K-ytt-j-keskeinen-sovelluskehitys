@@ -9,10 +9,12 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node src/index.js",
-    "dev": "nodemon src/index.js"
+    "dev": "nodemon src/index.js",
+    "docs": "apidoc -i src/ -o docs/"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "apidoc": "^1.2.0",
     "eslint": "^10.13.0",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.13.0",
@@ -31,5 +33,14 @@
     "multer": "^2.5.0",
     "mysql2": "^3.24.6",
     "pug": "^3.0.4"
+  },
+  "apidoc": {
+    "title": "Media Sharing API docs",
+    "url": "http://localhost:3000/api",
+    "order": [
+      "Authentication",
+      "Users",
+      "Media"
+    ]
   }
 }
