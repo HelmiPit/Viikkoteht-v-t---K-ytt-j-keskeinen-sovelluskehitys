@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import {
   addUser,
   modifyUser,
@@ -23,6 +24,8 @@ const getUserById = async (req, res) => {
 const postUser = async (req, res) => {
   const newUser = req.body;
   newUser.user_level_id = 2;
+  // Hajautetaan salasana ennen tietokantaan tallennusta
+  newUser.password = await bcrypt.hash(newUser.password, 10);
   const user_id = await addUser(newUser);
   if (user_id.error) {
     return res.status(400).json({error: 400, message: user_id.error});
@@ -31,9 +34,16 @@ const postUser = async (req, res) => {
 };
 
 const putUser = async (req, res) => {
-  const affectedRows = await modifyUser(req.params.id, req.body, req.user);
+  const modifiedUser = req.body;
+  // Jos salasana päivitetään, hajautetaan myös uusi salasana
+  if (modifiedUser.password) {
+    modifiedUser.password = await bcrypt.hash(modifiedUser.password, 10);
+  }
+  const affectedRows = await modifyUser(req.params.id, modifiedUser, req.user);
   if (!affectedRows || affectedRows < 1) {
-    return res.status(403).json({error: 403, message: 'Not authorized or user not found.'});
+    return res
+      .status(403)
+      .json({error: 403, message: 'Not authorized or user not found.'});
   }
   res.json({message: 'User updated.'});
 };
@@ -41,7 +51,9 @@ const putUser = async (req, res) => {
 const deleteUser = async (req, res) => {
   const affectedRows = await removeUser(req.params.id, req.user);
   if (!affectedRows || affectedRows < 1) {
-    return res.status(403).json({error: 403, message: 'Not authorized or user not found.'});
+    return res
+      .status(403)
+      .json({error: 403, message: 'Not authorized or user not found.'});
   }
   res.json({message: 'User deleted.'});
 };

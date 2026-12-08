@@ -145,7 +145,7 @@ content-type: application/json
 
 {
   "username": "NewUser",
-  "password": "password123",
+  "password": "shortpw",
   "email": "newuser@example.com"
 }
 
@@ -196,8 +196,8 @@ POST {{apiUrl}}/auth/login
 content-type: application/json
 
 {
-  "username": "JaneSmith",
-  "password": "to-be-hashed-pw2"
+  "username": "NewUser",
+  "password": "wrongpassword"
 }
 
 ### Post login (admin user)

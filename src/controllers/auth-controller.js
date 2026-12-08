@@ -1,12 +1,15 @@
 import jwt from 'jsonwebtoken';
+import bcrypt from 'bcryptjs';
 import {selectUserByUsername} from '../models/user-model.js';
 import 'dotenv/config';
 
 const postLogin = async (req, res) => {
-  console.log('postLogin', req.body);
   const user = await selectUserByUsername(req.body.username);
-  //console.log('user found?', user);
-  if (user && user.password === req.body.password) {
+  // Vertaillaan selkokielistä salasanaa tietokannasta haettuun tiivisteeseen
+  const loginOk =
+    user && !user.error && (await bcrypt.compare(req.body.password, user.password));
+
+  if (loginOk) {
     delete user.password;
     const token = jwt.sign(user, process.env.JWT_SECRET, {
       expiresIn: process.env.JWT_EXPIRES_IN,
@@ -17,13 +20,8 @@ const postLogin = async (req, res) => {
   }
 };
 
-/**
-- Get user information based on token data
-- @param {*} req 
-- @param {*} res 
- */
 const getMe = (req, res) => {
-    res.json(req.user);
+  res.json(req.user);
 };
 
 export {postLogin, getMe};

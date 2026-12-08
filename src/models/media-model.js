@@ -2,18 +2,17 @@ import promisePool from '../utils/database.js';
 
 const fetchAllMediaItems = async (limit) => {
   try {
-    // TODO: järjestä tulokset niin, että uusin on viimeisenä
     let result;
     if (limit) {
-      result = await promisePool.query(
-        'SELECT * FROM MediaItems LIMIT ' + limit,
+      // Turvallinen parametrisoitu kysely (suojaa SQL-injektiolta)
+      result = await promisePool.execute(
+        'SELECT * FROM MediaItems LIMIT ?',
+        [String(parseInt(limit, 10))],
       );
     } else {
       result = await promisePool.query('SELECT * FROM MediaItems');
     }
     const [rows] = result;
-    //console.log('whole result object', result);
-    //console.log('rows', rows);
     return rows;
   } catch (e) {
     console.error('error', e.message);

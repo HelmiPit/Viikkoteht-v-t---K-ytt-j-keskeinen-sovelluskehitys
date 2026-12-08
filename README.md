@@ -1,123 +1,87 @@
-# Tehtävä 5A - User authentication
+# Tehtävä 5B - Security
 
-Tämän sovelluksen tarkoitus on toimia medianjakopalvelun palvelimena. Tässä sovellukseen on lisätty käyttäjien tunnistautuminen (authentication) JWT-tokeneilla sekä käyttöoikeuksien hallinta (authorization) MVC-mallin mukaisesti.
+Tämän sovelluksen tarkoitus on toimia medianjakopalvelun palvelimena. Tässä osiossa sovellukseen on lisätty salasanojen turvallinen hajautus (`bcryptjs`) sekä Express-web-sovelluksen yleisiä tietoturvaparannuksia.
 
 ## Mitkä osiot sait tehtyä
 
-Sain tehtyä kaikki osiot 1-4.
+Sain tehtyä osiot 1-3.
+
+## Toteutetut tietoturvaparannukset
+
+1. Salasanojen hajautus (`bcryptjs`):
+2. HTTP-tietoturvaotsakkeet (`helmet`):
+3. Pyyntömäärien rajoittaminen (`express-rate-limit`):
+4. Syötteiden validointi ja sanitointi (`express-validator`):
+5. SQL-injektion korjaaminen (`media-model.js`):
+6. Tiedostolatausten suodatus, payload-rajoitukset ja CORS (`upload.js` & `index.js`):
+7. Keskitetty virheenkäsittely (`error-handlers.js`):
 
 ## Mahdolliset ongelmat
 
-Aluksi admin-käyttäjällä kirjautuminen palautti '401 Unauthorized', koska test-requests.http-tiedostossa oli väärä käyttäjätunnus suhteessa MediaSharingApp-tietokannan testidataan, ja 'jsonwebtoken'-kirjasto piti asentaa erikseen.
+Olemassa olevilla testikäyttäjillä kirjautuminen ei enää onnistunut suoraan `bcrypt.compare`-muutoksen jälkeen, koska tietokannassa aiemmin olleet testisalasanat oli tallennettu selkokielisinä. Ongelma ratkesi rekisteröimällä uudet testikäyttäjät päivitetyn `POST /api/users` -reitin kautta.
 
 ## Kuvakaappaukset sovelluksen toiminnasta
 
+## User registration & password hashing
+
+### 1. Register new user (password hashed with bcrypt)
+
+HTTP request:
+
+![Register new user](screenshots/register-user1.png)
+
+Response:
+
+![Register new user](screenshots/register-user2.png)
+
+Database (hashed password in `Users` table):
+
+![Database hashed password](screenshots/db-hashed-password.png)
+
+---
+
 ## Authentication routes
 
-### 1. Post login (regular user)
+### 2. Post login (with hashed password)
 
 HTTP request:
 
-![Post login (regular user)](screenshots/post-login-regular-user1.png)
+![Post login hashed](screenshots/login-hashed1.png)
 
 Response:
 
-![Post login (regular user)](screenshots/post-login-regular-user2.png)
+![Post login hashed](screenshots/login-hashed2.png)
 
-### 2. Post login (admin user)
+### 3. Post login (wrong password - unauthorized)
 
 HTTP request:
 
-![Post login (admin user)](screenshots/post-login-admin-user1.png)
+![Post login unauthorized](screenshots/login-unauthorized1.png)
 
 Response:
 
-![Post login (admin user)](screenshots/post-login-admin-user2.png)
+![Post login unauthorized](screenshots/login-unauthorized2.png)
 
 ---
 
-## /media requests
+## Security enhancements (Validation & Rate limiting)
 
-### 3. Add new media item (JSON, no file included)
-
-HTTP request:
-
-![Add new media item](screenshots/add-new-media-item1.png)
-
-Response:
-
-![Add new media item](screenshots/add-new-media-item2.png)
-
-### 4. Modify own media item (user_id = 2)
+### 4. Register user with invalid input (400 Bad Request)
 
 HTTP request:
 
-![Modify own media item](screenshots/modify-own-media-item1.png)
+![Validation error](screenshots/validation-error1.png)
 
 Response:
 
-![Modify own media item](screenshots/modify-own-media-item2.png)
+![Validation error](screenshots/validation-error2.png)
 
-### 5. Modify another user's media item as regular user (unauthorized)
+### 5. Rate limiting on login route (429 Too Many Requests)
 
 HTTP request:
 
-![Modify another user's media item](screenshots/modify-another-user-info1.png)
+![Rate limit](screenshots/rate-limit1.png)
 
 Response:
 
-![Modify another user's media item](screenshots/modify-another-user-info2.png)
-
-### 6. Delete own media item
-
-HTTP request:
-
-![Delete own media item](screenshots/delete-own-media-item1.png)
-
-Response:
-
-![Delete own media item](screenshots/delete-own-media-item2.png)
-
-### 7. Delete any media item as admin
-
-HTTP request:
-
-![Delete any media item as admin](screenshots/delete-any-media-item-as-admin1.png)
-
-Response:
-
-![Delete any media item as admin](screenshots/delete-any-media-item-as-admin2.png)
-
----
-
-## /users requests
-
-### 8. Modify own user info (user_id = 2)
-
-HTTP request:
-
-![Modify own user info](screenshots/modify-own-user-info1.png)
-
-Response:
-
-![Modify own user info](screenshots/modify-own-user-info2.png)
-
-### 9. Modify another user info as regular user (forbidden)
-
-HTTP request:
-
-![Modify another user info as regular user](screenshots/modify-another-user-info-as-regular-user1.png)
-
-Response:
-
-![Modify another user info as regular user](screenshots/modify-another-user-info-as-regular-user2.png)
-
-### 10. Modify any user info as admin
-
-HTTP request:
-
-![Modify any user info as admin](screenshots/modify-any-user-info-as-admin1.png)
-
-Response:
-
-![Modify any user info as admin](screenshots/modify-any-user-info-as-admin2.png)
+![Rate limit](screenshots/rate-limit2.png)
