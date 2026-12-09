@@ -1,6 +1,6 @@
 # Tehtävä 6 - API Documentation
 
-Tämän sovelluksen tarkoitus on toimia medianjakopalvelun palvelimena. Tässä tehtävässä api-rajapinnalle on luotu automaattisesti generoitu dokumentaatio ja se voidaan tarjoilla suoraan Express-sovelluksesta.
+Tämän sovelluksen tarkoitus on toimia medianjakopalvelun palvelimena. Tässä tehtävässä API-rajapinnalle on luotu automaattisesti generoitu dokumentaatio ja se voidaan tarjoilla suoraan Express-sovelluksesta.
 
 ## Mitkä osiot sait tehtyä
 
